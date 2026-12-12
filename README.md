@@ -1,6 +1,4 @@
-# BehafDial
-
-_Formerly "Dial by Behaf" (renamed 24 Nov 2026)._
+# Dial by Behaf
 
 **An MCP server that lets your AI assistant make real phone calls to Indian businesses, in Indian languages. Install it in Gemini CLI with one command.**
 You ask in plain words. Dial calls the clinic, the shop or the service centre, talks to the person who answers, and brings back what they said.
