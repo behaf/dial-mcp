@@ -2,11 +2,11 @@
 
 _Formerly "Dial by Behaf" (renamed 24 Nov 2026)._
 
-**An MCP server that lets Claude make outbound phone calls to Indian businesses. Works with Claude and Claude Code.**
+**An MCP server that lets your AI assistant make real phone calls to Indian businesses, in Indian languages. Install it in Gemini CLI with one command.**
 You ask in plain words. Dial calls the clinic, the shop or the service centre, talks to the person who answers, and brings back what they said.
 
 ```bash
-claude mcp add --transport http dial https://dial.behaf.co/mcp
+gemini extensions install https://github.com/behaf/dial-mcp
 ```
 
 [Docs](https://www.behaf.co/dial-docs) · [Setup page](https://www.behaf.co/mcp) · [Discussions](https://github.com/behaf/dial-mcp/discussions) · [MCP Registry: `co.behaf/dial`](https://registry.modelcontextprotocol.io/v0/servers?search=co.behaf)
@@ -22,12 +22,12 @@ claude mcp add --transport http dial https://dial.behaf.co/mcp
 
 ```text
 you     > Call Sunrise Clinic on +91 XXXXXXXXXX. Ask if there is a knee check-up slot on Saturday morning. Don't book.
-claude  > prepare_call  → playbook: enquiry · they may ask: patient name, age, first visit?
-claude  > Here is the plan. Shall I call?
+gemini  > prepare_call  → playbook: enquiry · they may ask: patient name, age, first visit?
+gemini  > Here is the plan. Shall I call?
 you     > yes
-claude  > place_call    → call_id c_…
-claude  > get_call      → ringing → talking → ended
-claude  > Partly done. They have a slot at 11:30, but the doctor confirms at 9 am on Saturday.
+gemini  > place_call    → call_id c_…
+gemini  > get_call      → ringing → talking → ended
+gemini  > Partly done. They have a slot at 11:30, but the doctor confirms at 9 am on Saturday.
 ```
 
 Every call ends with a status (`done`, `partly`, `failed`, `no_answer`), a typed outcome, a summary and the full transcript.
@@ -37,10 +37,11 @@ Every call ends with a status (`done`, `partly`, `failed`, `no_answer`), a typed
 
 | App | How |
 |---|---|
-| Claude (web, desktop) | Settings → Connectors → Add custom connector → name `Dial`, URL `https://dial.behaf.co/mcp` → sign in |
-| Claude Code | `claude mcp add --transport http dial https://dial.behaf.co/mcp` |
+| Gemini CLI (extension) | `gemini extensions install https://github.com/behaf/dial-mcp`, then run `/mcp auth dial` to sign in |
+| Gemini CLI (by hand) | In `settings.json`, add `"mcpServers": { "dial": { "httpUrl": "https://dial.behaf.co/mcp" } }`, then run `/mcp auth dial` |
+| Other AI assistants | Add `https://dial.behaf.co/mcp` as a custom MCP connector and sign in. It works the same way in Claude and ChatGPT. |
 
-Dial works with Claude (web, desktop, mobile) and Claude Code. Streamable HTTP, OAuth sign-in, no API keys. `https://dial.behaf.co/mcp` is a connector address, not a web page.
+Streamable HTTP, OAuth sign-in, no API keys. `https://dial.behaf.co/mcp` is a connector address, not a web page.
 
 ## Access
 
@@ -112,4 +113,4 @@ Questions and bugs: [Discussions](https://github.com/behaf/dial-mcp/discussions)
 
 ---
 
-Dial is not affiliated with or endorsed by Anthropic. Claude is a trademark of Anthropic.
+Dial is made by Behaf and is not affiliated with or endorsed by Google, Anthropic or OpenAI. Gemini, Claude and ChatGPT are trademarks of their owners.
