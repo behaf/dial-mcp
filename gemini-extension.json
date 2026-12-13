@@ -1,7 +1,7 @@
 {
   "name": "behaf-dial",
-  "version": "1.0.0",
-  "description": "BehafDial: let Gemini make real phone calls to Indian businesses in Indian languages, with an AI voice that says it's an AI, and bring back a summary and transcript.",
+  "version": "1.0.1",
+  "description": "Dial by Behaf: let Gemini make real phone calls to Indian businesses in Indian languages, with an AI voice that says it's an AI, and bring back a summary and transcript.",
   "mcpServers": {
     "dial": {
       "httpUrl": "https://dial.behaf.co/mcp"
