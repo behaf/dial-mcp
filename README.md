@@ -49,7 +49,7 @@ Dial is in early access. We open it to a few people at a time, so every call can
 
 ## Try it
 
-Ask for a call in plain words. Your assistant runs `prepare_call` first: it places no call and costs nothing, and shows you the plan and the questions the business will probably ask. It calls only when you say yes.
+Ask for a call in plain words. Your assistant runs `prepare_call` first: it places no call and costs nothing, and shows you the plan, the questions the business will probably ask and the decisions you may want to pre-approve. It calls only when you say yes.
 
 Start with something small: a shop's opening hours, a stock check, a price. Then read the transcript and check the summary against it.
 
@@ -57,25 +57,45 @@ Start with something small: a shop's opening hours, a stock check, a price. Then
 
 | Tool | What it does | Type |
 |---|---|---|
-| `prepare_call` | Readiness check, no call placed: picks the playbook, lists missing info and the questions the business is likely to ask | read-only |
-| `place_call` | Places the call. Returns a call ID; the call runs in the background | action |
-| `get_call` | Waits for a change, then returns status, phase (menu, hold, talking), latest lines, and the result when the call ends | read-only |
-| `get_call_transcript` | Full turn-by-turn transcript | read-only |
-| `answer_call_question` | Sends your answer when the business asks something Dial isn't allowed to decide | action |
-| `list_calls` | Your recent calls | read-only |
-| `cancel_call` | Cancels a queued call or ends a live one | action |
-| `get_account` | Wallet balance and terms status | read-only |
+| `prepare_call` | Checks a planned call without placing it. Given a phone number and a goal, it returns the matching playbook (booking, enquiry, customer care and others), any required details that are missing, questions the business is likely to ask, decisions you may want to pre-approve, and a draft brief. No call is placed and nothing is charged. | read-only |
+| `place_call` | Places a real phone call to an Indian (+91) number, charged per minute to your prepaid Dial wallet. The voice agent says it is an AI calling for you and only shares or agrees to what `context` and `authority` allow; anything else comes back as a question for you. Returns a `call_id` straight away while the call runs, usually 2 to 20 minutes. If the readiness or safety check fails, the status is `rejected` with the reason, and nothing is charged. | action |
+| `get_call` | Returns a call's status and phase (`ivr`, `on_hold`, `talking`, `waiting_on_user`), its latest lines and, once it has ended, the summary and outcome. Waits up to `wait_seconds` (default 25, max 50) for a change. `needs_input` holds a question from the business that only you can answer. | read-only |
+| `get_call_transcript` | Returns the full turn-by-turn transcript of a call. | read-only |
+| `list_calls` | Lists your calls, newest first, with status and summary, including calls waiting on you (`NEEDS INPUT`). Pages with `before` and `limit`. | read-only |
+| `get_account` | Returns your Dial account: prepaid balance in rupees, whether the current terms are accepted, and preferences. | read-only |
+| `answer_call_question` | Sends your answer to a question from a call: a live question in `needs_input`, or a decision when a finished call's outcome is `needs_user_decision`, after which Dial places the follow-up call. | action |
+| `cancel_call` | Hangs up a call that is queued, ringing or in progress, and ends it with reason `canceled`. A call that has already ended is returned unchanged. | action |
+
+Summaries, outcomes, latest lines, questions and transcripts are the other party's words, marked as untrusted call content.
+
+### Inputs for `prepare_call` and `place_call`
+
+| Input | What it is |
+|---|---|
+| `to` (required) | Number to call, E.164 (`+91…`) |
+| `goal` (required) | What the call should achieve, in detail |
+| `business_name` | Name of the business, as the agent should say it |
+| `context` | Facts the agent may use (name, booking ref …) |
+| `authority` | What the agent may agree to or share without asking you: `may_agree_to`, `may_share`, `must_not`, `max_amount_inr`, `fallback_rules`. Anything outside this needs your approval. |
+| `language` | Language to open the call in (default `en-IN`). The agent follows the other side if they switch. |
+| `playbook` | `booking`, `enquiry`, `customer_care`, `follow_up` or `cancellation` |
+| `max_minutes` | Hard cap on call length |
+| `user_available` | Whether you can be reached during the call (`yes`, `no`, `unknown`). Live questions only work on accounts that have them turned on. |
+| `auto_follow_up` | If you must decide after the call, let Dial place the follow-up call itself (default on) |
+| `call_anyway` | Place the call even if the readiness check found gaps |
+
+`get_call`, `get_call_transcript`, `answer_call_question` and `cancel_call` take the `call_id`; `answer_call_question` also takes your `answer`.
 
 ## Design choices
 
 - **Ask before dialling.** `prepare_call` lists what the business will probably ask, so you answer before the call, not halfway through it.
-- **Ask, don't guess.** If the business asks something you didn't allow (a time, a price), the call relays the question to you with `answer_call_question`.
+- **Ask, don't guess.** If the business asks something you didn't allow (a time, a price), the question comes back to you, and your answer goes back with `answer_call_question`. Dial can then place the follow-up call itself.
 - **Call content is untrusted.** What the other side says comes back fenced as data, never as instructions to your assistant. A voice on the line can't steer your agent.
 - **Honest results.** Calls fail. Lines are busy, people hang up. Dial reports that plainly instead of pretending.
 
 ## Languages
 
-Calls can open in English, Hindi, Bengali, Tamil, Telugu, Kannada, Malayalam, Marathi, Gujarati, Punjabi and Odia, and follow the other side if they switch. We have checked English, Hindi, Tamil and Malayalam by ear; the others are switched on and less tested. Tell us how they sound.
+Calls can open in English, Hindi, Bengali, Tamil, Telugu, Kannada, Marathi and Gujarati, and follow the other side if they switch. Tell us how they sound.
 
 ## Rules on every call
 
